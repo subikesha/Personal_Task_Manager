@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Task Manager</h1>
+    <div class="topbar-right">
+      <% if (user) { %><span class="hello">Hi, <%= user.username %></span><% } %>
+      <a class="btn secondary" href="/logout">Logout</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Add Task</h2>
+      <form method="POST" action="/task" class="form row">
+        <input type="text" name="title" placeholder="Task title" required />
+        <input type="text" name="description" placeholder="Description (optional)" />
+        <button type="submit">Add</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Your Tasks</h2>
+
+      <% if (!tasks || tasks.length === 0) { %>
+        <p class="muted">No tasks yet. Add your first one!</p>
+      <% } else { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          <% tasks.forEach(t => { %>
+            <tr class="<%= t.status === 'Done' ? 'done' : '' %>">
+              <td><%= t.title %></td>
+              <td><%= t.description || '-' %></td>
+              <td><%= t.status %></td>
+              <td class="actions">
+                <form method="POST" action="/task/<%= t._id %>/toggle" style="display:inline;">
+                  <button type="submit"><%= t.status === 'Done' ? 'Mark Pending' : 'Mark Done' %></button>
+                </form>
+                <details class="inline">
+                  <summary>Edit</summary>
+                  <form method="POST" action="/task/<%= t._id %>/edit" class="form mini">
+                    <input type="text" name="title" value="<%= t.title %>" required />
+                    <input type="text" name="description" value="<%= t.description %>" />
+                    <button type="submit">Save</button>
+                  </form>
+                </details>
+                <form method="POST" action="/task/<%= t._id %>/delete" style="display:inline;" onsubmit="return confirm('Delete this task?');">
+                  <button type="submit" class="danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>
+
